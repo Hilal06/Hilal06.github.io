@@ -7,41 +7,41 @@
 web
 
 ## Users
-Tech recruiters, hiring managers, and prospective clients looking to evaluate or hire a Full-Stack / Frontend Developer.
+Tech recruiters, engineering hiring managers, and prospective clients evaluating a Backend, Full-Stack, and Embedded IoT Engineer.
 
 ## Product Purpose
-Provide an immersive, highly crafted personal portfolio website showcasing professional skills, interactive projects, live GitHub repository metrics, and direct contact capability.
+Provide a fast, readable, and technically credible personal portfolio showcasing backend microservices, hardware-integrated IoT projects, verified internship experience (PT. PAL INDONESIA and CV. Alva Indo Pratama), live GitHub repository metadata, and direct contact capability.
 
 ## Positioning
-High-crafted interactive personal portfolio featuring cutting-edge Svelte 5 Runes architecture, dynamic GSAP motion & Lenis smooth scrolling, live GitHub REST API data integration, and crisp dark-mode glassmorphic aesthetics.
+High-craft developer portfolio built with Svelte 5 Runes, Tailwind CSS v4, GSAP reduced-motion-aware motion, and a crisp Warm Stone & Terracotta architectural light-mode aesthetic.
 
 ## Operating Context
-Evaluated on desktop and mobile web browsers by tech recruiters during candidate screening, hiring managers reviewing project quality and codebase standards, and clients checking live project demos.
+Evaluated on desktop and mobile web browsers by tech recruiters during candidate screening, hiring managers reviewing project architecture and code quality, and clients testing live project previews or downloading the resume PDF.
 
 ## Capabilities and Constraints
-- Svelte 5 with native Runes (`$state`, `$derived`, `$effect`, `$props`)
-- Tailwind CSS v4 design tokens in `src/app.css` (`@theme`)
-- Dynamic GSAP timelines with proper cleanup on component unmount
-- Live GitHub API fetching for stars, forks, and repo status (`src/lib/github.ts`)
-- Web3Forms integration for direct email contact
-- Responsive modal dialogs for project details and resume preview
+- Svelte 5 with native Runes (`$state`, `$derived`, `$effect`, `$props`) and callback props
+- Tailwind CSS v4 `@theme` design tokens in `src/app.css`
+- GSAP `gsap.matchMedia()` motion with explicit `prefers-reduced-motion` support and cleanup
+- Live GitHub REST API hydration (`src/lib/github.ts`) backed by 1-hour `localStorage` caching and local fallbacks
+- Web3Forms integration with persistent error recovery and direct `mailto:` fallback
+- Bilingual EN / ID support (`src/lib/i18n.ts`) and accessible keyboard-navigable project/resume modals
 
 ## Brand Commitments
-- Sleek, modern Dark Mode aesthetic with subtle glassmorphic styling
-- Smooth micro-interactions and scroll animations
-- Fast performance and clean accessibility
+- Committed Light Mode identity: warm drafting-stone canvas (`#e8e5de`), crisp white cards (`#ffffff`), and WCAG AA terracotta accents (`#c43f1e` / `#a33218`)
+- Sharp 0px architectural geometry with 1px hairline borders
+- Authentic engineering proof first, zero artificial loading blockers or decorative theater
 
 ## Evidence on Hand
-- Curated project showcase in `src/data/projects.json`
-- Tech stack marquee icons in `src/components/SkillsMarquee.svelte`
-- Live GitHub API endpoint integration
+- Curated project showcase with explicit categories and screenshots in `src/data/projects.json`
+- Verified academic and internship credentials grounded in `public/resume.pdf`
+- Live GitHub API integration with bundled `public/avatar.jpg` fallback
 
 ## Product Principles
-1. Craft & Performance First: Fast loading and responsive UI with zero slop.
-2. Dynamic & Interactive: Subdued yet impactful motion using GSAP and smooth scrolling with Lenis.
-3. Live Data Transparency: Live repository stats fetched dynamically via GitHub REST API.
-4. Clean Architecture: Strict type safety with Svelte 5 runes and clean Tailwind v4 custom theme tokens.
+1. Immediate Proof First: Show work, credentials, and live repositories right away without blocking preload curtains.
+2. Contrast & Legibility: Maintain >=4.5:1 WCAG AA text contrast across all warm-stone and white surfaces.
+3. Lean Implementation: Minimalist, dependency-light client architecture with zero dead code.
+4. Accessibility & Motion Discipline: Keyboard-first focus states, semantic heading trees, and full `prefers-reduced-motion` compliance.
 
 ## Accessibility & Inclusion
-- High contrast dark mode UI elements.
-- Semantic HTML tags and keyboard navigable modals.
+- WCAG AA compliant text and button contrast across light-mode tokens.
+- Semantic HTML landmarks (`<header>`, `<main>`, `<footer>`, `<h1>` -> `<h4>`), skip-to-content link, and accessible modal dialogs.

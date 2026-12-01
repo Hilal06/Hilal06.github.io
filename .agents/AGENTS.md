@@ -32,7 +32,7 @@
 ### 3. Tailwind CSS v4 Best Practices
 - Define all custom colors, fonts, and keyframe animations in `src/app.css` under the `@theme` directive.
 - Avoid inline arbitrary hex values when brand tokens are available in `@theme`.
-- Maintain dark mode aesthetic and glassmorphism styling consistency across all new components.
+- Maintain the warm-stone & terracotta light-mode aesthetic, 1px crisp borders, and sharp 0px corner consistency across all new components.
 
 ### 4. Portfolio Data Management (`src/data/projects.json`)
 - When adding or updating projects in `src/data/projects.json`:

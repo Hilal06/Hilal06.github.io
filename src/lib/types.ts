@@ -23,6 +23,7 @@ export interface Project {
   description?: string;
   longDescription?: string;
   techStack?: string[];
+  categories?: string[];
   features?: string[];
   html_url: string;
   language?: string;

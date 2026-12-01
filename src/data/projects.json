@@ -11,6 +11,10 @@
       "Inertia.js",
       "MySQL"
     ],
+    "categories": [
+      "Full Stack",
+      "IoT & Embedded"
+    ],
     "features": [
       "Face Recognition: Contactless attendance via ESP32-CAM and a Python (Dlib) engine.",
       "Auto-Enrollment & Sync: Instant face data setup with real-time, zero-restart synchronization.",
@@ -46,6 +50,10 @@
       "TimescaleDB",
       "Docker"
     ],
+    "categories": [
+      "Full Stack",
+      "IoT & Embedded"
+    ],
     "features": [
       "Hybrid Microservices: Decoupled high-throughput Rust Axum edge gateway and Spring Boot 3.3 business rules engine.",
       "Industrial SCADA Dashboard: Modern Svelte 5 (Runes) dark glassmorphic interface with real-time gauges, uPlot charts, and direct control panels.",
@@ -73,6 +81,9 @@
       "Arduino/ESP32",
       "IoT",
       "WebSockets"
+    ],
+    "categories": [
+      "IoT & Embedded"
     ],
     "features": [
       "Premium Web Interface: A beautifully designed, mobile-responsive dashboard with a dark, glassmorphic UI, real-time logging, and system health status.",
@@ -102,6 +113,7 @@
       "Docker",
       "Flatpak"
     ],
+    "categories": [],
     "features": [
       "Interactive Terminal UI: Modular menu system built with Charm Gum, featuring multi-select options, progress feedback, and bilingual support (EN/ID).",
       "Curated Setup Profiles: One-shot installation presets for Minimal Developer, Full Workstation, Gaming & Creator, and ASUS ROG/TUF hardware.",
@@ -134,6 +146,7 @@
       "Windows",
       "Rich / TUI"
     ],
+    "categories": [],
     "features": [
       "One-Line Bootstrap: Runs directly from an elevated PowerShell command without requiring Git or pre-installed dependencies.",
       "Winget Batch Installer: Interactive multi-select TUI powered by Python and Rich, backed by an editable catalog (apps.json) and persona presets.",
@@ -166,6 +179,9 @@
       "Android SDK",
       "Coroutines & Flow"
     ],
+    "categories": [
+      "Android & Mobile"
+    ],
     "features": [
       "Offline-First Clean Architecture: Instant local Room SQLite transactions with background Supabase REST API cloud sync.",
       "Jetpack Compose M3 UI: Modern native Android interface featuring Material You dynamic colors and Home Screen Widgets.",
@@ -193,6 +209,9 @@
       "Tailwind CSS",
       "Vite"
     ],
+    "categories": [
+      "Full Stack"
+    ],
     "features": [
       "Ethereal & Romantic Design: Premium floating floral accents, sophisticated typography, and soft palettes crafted for modern weddings.",
       "Fluid Animations: Scroll-driven fade-ins, falling petals, and smooth page transitions.",
@@ -212,13 +231,17 @@
     "isPrivate": false
   },
   {
+    "name": "sys-telemetry-daemon",
     "description": "Headless hardware sensor telemetry and thermal diagnostics daemon for Linux servers and embedded devices.",
-    "longDescription": "A lightweight, zero-overhead systems daemon written in Go for monitoring hardware sensors, thermal throttles, and systemdaemons in headless Linux environments without graphical display servers.",
+    "longDescription": "A lightweight, zero-overhead systems daemon written in Go for monitoring hardware sensors, thermal throttles, and system daemons in headless Linux environments without graphical display servers.",
     "techStack": [
       "Go",
       "Linux",
       "Systemd",
       "CLI"
+    ],
+    "categories": [
+      "IoT & Embedded"
     ],
     "features": [
       "Headless operation with zero display server dependency",
@@ -228,7 +251,7 @@
     ],
     "screenshot": "",
     "images": [],
-    "html_url": "https://github.com/Hilal06/sys-telemetry-daemon",
-    "isPrivate": false
+    "html_url": "",
+    "isPrivate": true
   }
 ]

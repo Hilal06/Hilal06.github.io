@@ -6,7 +6,6 @@
   import About from './components/About.svelte';
   import Contact from './components/Contact.svelte';
   import GlowOrb from './components/GlowOrb.svelte';
-  import LoadingScreen from './components/LoadingScreen.svelte';
   import SkillsMarquee from './components/SkillsMarquee.svelte';
   import Navbar from './components/Navbar.svelte';
   import { getProfile, getRepos } from './lib/github';
@@ -15,127 +14,105 @@
   import Lenis from 'lenis';
   import gsap from 'gsap';
   import ScrollTrigger from 'gsap/ScrollTrigger';
-  import { themeState } from './lib/theme.svelte';
-  
+  import { t } from './lib/i18n';
+
   gsap.registerPlugin(ScrollTrigger);
-  
+
+  const buildLocalProjects = (): Project[] =>
+    (projectsData as Project[]).map((localRepo) => ({
+      ...localRepo,
+      name: localRepo.name || localRepo.html_url.split('/').pop() || 'Project',
+      language: localRepo.language || '',
+      updated_at: localRepo.updated_at || ''
+    }));
+
   let profile = $state<GitHubProfile | null>(null);
-  let repos = $state<Project[]>(projectsData as Project[]);
-  let loadingRepos = $state(true);
-  let error = $state<string | null>(null);
-  let showLoader = $state(true);
-  let lenisInstance = $state<any>(null);
+  let repos = $state<Project[]>(buildLocalProjects());
+  let loadingRepos = $state(false);
 
   onMount(() => {
-    // Initialize theme from saved storage
-    themeState.setTheme(themeState.current);
-
-    // Force scroll to top on reload
     if (typeof window !== 'undefined') {
       window.history.scrollRestoration = 'manual';
-      window.scrollTo(0, 0);
     }
 
-    // Initialize Lenis for smooth scrolling
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
-    });
-    
-    lenisInstance = lenis;
-    lenis.stop(); // Disable scrolling while loader is active
-
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lenis: Lenis | null = null;
+    let tickerHandler: ((time: number) => void) | null = null;
     const scrollHandler = () => ScrollTrigger.update();
-    lenis.on('scroll', scrollHandler);
 
-    const tickerHandler = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(tickerHandler);
-    gsap.ticker.lagSmoothing(0, 0);
+    if (!reduceMotion) {
+      lenis = new Lenis({
+        duration: 1.1,
+        easing: (val) => Math.min(1, 1.001 - Math.pow(2, -10 * val))
+      });
+      lenis.on('scroll', scrollHandler);
+      tickerHandler = (time: number) => lenis?.raf(time * 1000);
+      gsap.ticker.add(tickerHandler);
+      gsap.ticker.lagSmoothing(0, 0);
+    }
 
     (async () => {
       try {
-        profile = await getProfile('Hilal06');
-      } catch (err) {
-        console.error(err);
-      }
+        const [ghProfile, githubRepos] = await Promise.all([
+          getProfile('Hilal06'),
+          getRepos('Hilal06')
+        ]);
+        profile = ghProfile;
 
-      try {
-        // Fetch user repos (up to 100) to match with our local list
-        const githubRepos = await getRepos('Hilal06'); 
-        
-        repos = projectsData.map(localRepo => {
-          const ghRepo = githubRepos.find(r => r.html_url === localRepo.html_url);
-          if (ghRepo) {
+        if (githubRepos.length > 0) {
+          repos = (projectsData as Project[]).map((localRepo) => {
+            const ghRepo = localRepo.html_url
+              ? githubRepos.find((r) => r.html_url === localRepo.html_url)
+              : undefined;
+            if (ghRepo) {
+              return {
+                ...localRepo,
+                name: ghRepo.name,
+                language: ghRepo.language,
+                updated_at: ghRepo.updated_at
+              };
+            }
             return {
-              ...(localRepo as Project),
-              name: ghRepo.name,
-              language: ghRepo.language,
-              updated_at: ghRepo.updated_at
+              ...localRepo,
+              name: localRepo.name || localRepo.html_url.split('/').pop() || 'Project',
+              language: localRepo.language || '',
+              updated_at: ''
             };
-          }
-          
-          return {
-            ...(localRepo as Project),
-            name: localRepo.html_url.split('/').pop() || 'Project',
-            language: '',
-            updated_at: new Date().toISOString()
-          };
-        });
+          });
+        }
       } catch (err) {
-        console.error("Could not fetch repo details", err);
-        // Fallback to just extracting names from URL
-        repos = projectsData.map(localRepo => ({
-            ...(localRepo as Project),
-            name: localRepo.html_url.split('/').pop() || 'Project',
-            language: '',
-            updated_at: new Date().toISOString()
-        }));
-      } finally {
-        loadingRepos = false;
+        console.error('Could not hydrate GitHub data:', err);
       }
     })();
 
     return () => {
-      gsap.ticker.remove(tickerHandler);
-      lenis.off('scroll', scrollHandler);
-      lenis.destroy();
+      if (tickerHandler) gsap.ticker.remove(tickerHandler);
+      if (lenis) {
+        lenis.off('scroll', scrollHandler);
+        lenis.destroy();
+      }
     };
   });
 </script>
 
-{#if showLoader}
-  <LoadingScreen loading={loadingRepos} on:complete={() => {
-    showLoader = false;
-    if (lenisInstance) lenisInstance.start();
-  }} />
-{/if}
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[250] focus:px-4 focus:py-2.5 focus:bg-[var(--color-accent-700)] focus:text-white focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:tracking-wider"
+>
+  {$t('nav.skip')}
+</a>
 
-<main class="min-h-screen flex flex-col bg-[var(--color-canvas)] text-[var(--color-ink-primary)] selection:bg-[var(--color-accent-500)]/20 selection:text-[var(--color-accent-900)]">
+<div class="min-h-screen flex flex-col bg-[var(--color-canvas)] bg-developer-grid text-[var(--color-ink-primary)] selection:bg-[var(--color-accent-600)]/20 selection:text-[var(--color-accent-800)]">
   <Navbar />
   <GlowOrb />
-  
-  <div class="flex-grow relative overflow-hidden">
 
-    <div class="relative">
-      <Hero {profile} startTyping={!showLoader} />
-      <SkillsMarquee />
-      
-      {#if error}
-        <div class="max-w-7xl mx-auto px-6 mb-12">
-          <div class="p-4 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-center">
-            {error}
-          </div>
-        </div>
-      {/if}
+  <main id="main-content" class="flex-grow relative overflow-x-clip">
+    <Hero {profile} />
+    <SkillsMarquee />
+    <Projects {repos} loading={loadingRepos} />
+    <About />
+    <Contact />
+  </main>
 
-      <Projects {repos} loading={loadingRepos} />
-      <About />
-      <Contact />
-    </div>
-  </div>
-  
   <Footer />
-</main>
+</div>

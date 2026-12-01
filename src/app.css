@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
 
-  /* Stratum-inspired warm terracotta accent palette */
+  /* Stratum warm terracotta accent palette */
   --color-accent-50: #fef3ed;
   --color-accent-100: #fde2d0;
   --color-accent-200: #fbc4a0;
@@ -22,24 +22,30 @@
   --color-surface-raised: #f5f3ef;
   --color-surface-overlay: #ffffff;
 
-  /* Warm neutral text palette */
+  /* WCAG AA compliant warm neutral ink palette */
   --color-ink-primary: #161616;
-  --color-ink-secondary: #71717a;
-  --color-ink-muted: #a1a09b;
+  --color-ink-secondary: #464542;
+  --color-ink-muted: #57554f;
 
   /* Warm border palette */
   --color-border: #c8c5bc;
   --color-border-subtle: #d8d5cd;
 
-  /* Status colors */
-  --color-status-ok: #16a34a;
-  --color-status-warn: #d97706;
+  /* WCAG AA status colors */
+  --color-status-ok: #166534;
+  --color-status-ok-bg: #f0fdf4;
+  --color-status-ok-border: #bbf7d0;
+  --color-status-warn: #b45309;
+  --color-status-err: #b91c1c;
+  --color-status-err-bg: #fef2f2;
+  --color-status-err-border: #fecaca;
 }
 
 @layer base {
   html {
     background-color: var(--color-canvas);
     color: var(--color-ink-primary);
+    scroll-behavior: smooth;
   }
 
   body {
@@ -48,15 +54,19 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   ::selection {
-    background-color: rgba(217, 78, 40, 0.2);
+    background-color: rgba(196, 63, 30, 0.18);
     color: var(--color-accent-800);
   }
 
-  /* Sharp-edged scrollbar */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-600);
+    outline-offset: 2px;
+  }
+
+  /* Sharp-edged architectural scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -66,27 +76,21 @@
   }
   ::-webkit-scrollbar-thumb {
     background-color: var(--color-border);
-    border-radius: 0px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-accent-500);
-  }
-
-  /* Force sharp corners globally */
-  *, *::before, *::after {
-    border-radius: 0 !important;
+    background-color: var(--color-accent-600);
   }
 }
 
-/* Warm architectural grid pattern */
+/* Warm architectural drafting grid */
 .bg-developer-grid {
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(22, 22, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 22, 22, 0.045) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
-/* General Form & Input Styles */
+/* Form input defaults */
 input[type="text"],
 input[type="email"],
 textarea {
@@ -100,8 +104,20 @@ textarea::placeholder {
   color: var(--color-ink-muted);
 }
 
-/* Modal Backdrop */
+/* Modal backdrop */
 .modal-backdrop-light {
   background-color: rgba(22, 22, 22, 0.55);
   backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pulse,
+  .animate-pulse-slow,
+  .animate-marquee {
+    animation: none !important;
+  }
 }

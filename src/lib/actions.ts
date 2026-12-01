@@ -3,42 +3,60 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function reveal(node: HTMLElement, { delay = 0, y = 50, duration = 1, ease = "power3.out" } = {}) {
-  // Set initial state immediately to avoid flashing
-  gsap.set(node, { opacity: 0, y });
+export function reveal(node: HTMLElement, { delay = 0, y = 16, duration = 0.55, ease = 'power3.out' } = {}) {
+  const mm = gsap.matchMedia();
 
-  const animation = gsap.to(node, {
-    y: 0,
-    opacity: 1,
-    duration,
-    delay,
-    ease,
-    scrollTrigger: {
-      trigger: node,
-      start: "top 85%",
-      toggleActions: "play none none none"
+  mm.add(
+    {
+      reduceMotion: '(prefers-reduced-motion: reduce)',
+      allowMotion: '(prefers-reduced-motion: no-preference)'
+    },
+    (context) => {
+      if (context.conditions?.reduceMotion) {
+        gsap.set(node, { y: 0 });
+        return;
+      }
+
+      gsap.from(node, {
+        y,
+        duration,
+        delay,
+        ease,
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: node,
+          start: 'top 92%',
+          once: true
+        }
+      });
     }
-  });
+  );
 
   return {
     destroy() {
-      animation.scrollTrigger?.kill();
-      animation.kill();
+      mm.revert();
     }
   };
 }
 
-export function magnetic(node: HTMLElement, strength = 0.3) {
+export function magnetic(node: HTMLElement, strength = 0.25) {
+  if (typeof window === 'undefined') return { destroy() {} };
+  if (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return { destroy() {} };
+  }
+
   const handleMouseMove = (e: MouseEvent) => {
-    const { clientX, clientY } = e;
     const { left, top, width, height } = node.getBoundingClientRect();
-    const x = (clientX - (left + width / 2)) * strength;
-    const y = (clientY - (top + height / 2)) * strength;
-    gsap.to(node, { x, y, duration: 0.3, ease: "power2.out" });
+    const x = (e.clientX - (left + width / 2)) * strength;
+    const y = (e.clientY - (top + height / 2)) * strength;
+    gsap.to(node, { x, y, duration: 0.25, ease: 'power2.out' });
   };
 
   const handleMouseLeave = () => {
-    gsap.to(node, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" });
+    gsap.to(node, { x: 0, y: 0, duration: 0.4, ease: 'power2.out' });
   };
 
   node.addEventListener('mousemove', handleMouseMove);
@@ -48,6 +66,7 @@ export function magnetic(node: HTMLElement, strength = 0.3) {
     destroy() {
       node.removeEventListener('mousemove', handleMouseMove);
       node.removeEventListener('mouseleave', handleMouseLeave);
+      gsap.killTweensOf(node);
     }
   };
 }

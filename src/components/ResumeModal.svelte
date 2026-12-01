@@ -1,26 +1,28 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import { fade, fly } from 'svelte/transition';
+  import { prefersReducedMotion } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
-  import { magnetic } from '../lib/actions';
   import { t } from '../lib/i18n';
 
-  let { isOpen = false, pdfUrl = './resume.pdf' }: { isOpen: boolean, pdfUrl?: string } = $props();
+  let { isOpen = false, pdfUrl = './resume.pdf', onclose }: { isOpen: boolean; pdfUrl?: string; onclose?: () => void } = $props();
 
   let modalRef = $state<HTMLElement | null>(null);
   let previouslyFocusedElement: HTMLElement | null = null;
 
-  const dispatch = createEventDispatcher();
+  const fadeDuration = $derived(prefersReducedMotion.current ? 0 : 220);
+  const flyDuration = $derived(prefersReducedMotion.current ? 0 : 300);
 
   function close() {
-    dispatch('close');
+    onclose?.();
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && isOpen) {
+    if (!isOpen) return;
+    if (event.key === 'Escape') {
       close();
+      return;
     }
-    if (event.key === 'Tab' && isOpen && modalRef) {
+    if (event.key === 'Tab' && modalRef) {
       const focusables = modalRef.querySelectorAll<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
@@ -36,15 +38,13 @@
       }
     }
   }
-  
+
   $effect(() => {
     if (typeof window !== 'undefined') {
       if (isOpen) {
         previouslyFocusedElement = document.activeElement as HTMLElement;
         document.body.style.overflow = 'hidden';
-        setTimeout(() => {
-          modalRef?.focus();
-        }, 50);
+        setTimeout(() => modalRef?.focus(), 40);
       } else {
         document.body.style.overflow = '';
         previouslyFocusedElement?.focus();
@@ -53,65 +53,71 @@
   });
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} />
 
 {#if isOpen}
-  <!-- Backdrop -->
-  <div 
+  <div
     class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6"
     role="presentation"
     data-lenis-prevent
     onwheel={(e) => e.stopPropagation()}
     ontouchmove={(e) => e.stopPropagation()}
-    transition:fade={{ duration: 300, easing: cubicOut }}
+    transition:fade={{ duration: fadeDuration, easing: cubicOut }}
   >
-    <div 
-      class="absolute inset-0 bg-[var(--color-ink-primary)]/60 backdrop-blur-md" 
+    <div
+      class="absolute inset-0 bg-[var(--color-ink-primary)]/60 backdrop-blur-sm"
       onclick={close}
-      onkeydown={e => e.key === 'Enter' && close()}
+      onkeydown={(e) => e.key === 'Enter' && close()}
       role="button"
       tabindex="0"
-      aria-label="Close modal"
+      aria-label={$t('modal.close')}
     ></div>
 
-    <!-- Modal Content -->
-    <div 
+    <div
       bind:this={modalRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-modal-title"
       tabindex="-1"
-      class="relative w-full max-w-5xl h-[85vh] bg-[var(--color-surface-overlay)] border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col z-10 my-auto outline-none"
+      class="relative w-full max-w-5xl h-[88vh] bg-[var(--color-surface-overlay)] border border-[var(--color-border)] shadow-xl overflow-hidden flex flex-col z-10 my-auto outline-none"
       data-lenis-prevent
-      transition:fly={{ y: 50, duration: 400, easing: cubicOut }}
+      transition:fly={{ y: prefersReducedMotion.current ? 0 : 28, duration: flyDuration, easing: cubicOut }}
     >
       <!-- Header -->
-      <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface)] shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-2.5 h-2.5 bg-[var(--color-status-ok)] animate-pulse"></div>
-          <h2 id="resume-modal-title" class="text-base sm:text-lg font-bold text-[var(--color-ink-primary)] font-mono">{$t('resume.title')}</h2>
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-2.5 h-2.5 bg-[var(--color-status-ok)] shrink-0" aria-hidden="true"></div>
+          <h3 id="resume-modal-title" class="text-sm sm:text-base font-bold text-[var(--color-ink-primary)] font-mono truncate">
+            {$t('resume.title')}
+          </h3>
         </div>
-        
-        <div class="flex items-center gap-3">
+
+        <div class="flex items-center gap-2 shrink-0">
           <a
-            use:magnetic
             href={pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
-            download="Rifaul_Hilal_Resume.pdf"
-            class="magnetic-btn px-5 py-2 bg-[var(--color-accent-500)] hover:bg-[var(--color-accent-600)] text-white text-xs sm:text-sm font-mono font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer"
+            class="px-3.5 py-2 min-h-[44px] border border-[var(--color-border)] bg-[var(--color-surface-overlay)] hover:bg-[var(--color-surface-raised)] text-[var(--color-ink-primary)] text-xs font-mono font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-            </svg>
-            {$t('resume.download')}
+            {$t('resume.openTab')}
           </a>
-          <button 
-            onclick={close}
-            class="p-2 hover:bg-[var(--color-surface-raised)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink-primary)] transition-colors cursor-pointer"
-            aria-label="Close modal"
+          <a
+            href={pdfUrl}
+            download="Rifaul_Hilal_Resume.pdf"
+            class="px-4 py-2 min-h-[44px] bg-[var(--color-accent-600)] hover:bg-[var(--color-accent-700)] text-white text-xs font-mono font-bold transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span>{$t('resume.download')}</span>
+          </a>
+          <button
+            type="button"
+            onclick={close}
+            class="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-[var(--color-surface-raised)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink-primary)] transition-colors cursor-pointer"
+            aria-label={$t('modal.close')}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -119,13 +125,26 @@
         </div>
       </div>
 
-      <!-- PDF Viewer -->
+      <!-- Mobile/Compatibility Notice Bar -->
+      <div class="px-4 sm:px-6 py-2 bg-[var(--color-surface-raised)] border-b border-[var(--color-border)] text-xs font-sans text-[var(--color-ink-secondary)] md:hidden">
+        {$t('resume.fallbackNotice')}
+      </div>
+
+      <!-- PDF Viewer with Native Fallback -->
       <div class="flex-grow w-full h-full bg-[var(--color-surface)] relative">
-        <iframe 
-          src="{pdfUrl}#toolbar=0&navpanes=0" 
-          title="Resume PDF" 
-          class="absolute inset-0 w-full h-full border-none"
-        ></iframe>
+        <object data="{pdfUrl}#toolbar=0&navpanes=0" type="application/pdf" class="w-full h-full block" title={$t('resume.title')}>
+          <div class="p-8 flex flex-col items-center justify-center h-full text-center gap-4">
+            <p class="text-sm text-[var(--color-ink-secondary)] max-w-md">{$t('resume.fallbackNotice')}</p>
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-6 py-3 min-h-[44px] bg-[var(--color-accent-600)] hover:bg-[var(--color-accent-700)] text-white text-xs font-mono font-bold uppercase tracking-wider"
+            >
+              {$t('resume.openTab')}
+            </a>
+          </div>
+        </object>
       </div>
     </div>
   </div>
